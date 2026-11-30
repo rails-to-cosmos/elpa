@@ -27,8 +27,6 @@
 (setq package-build-snapshot-version-functions
       (list #'package-build-timestamp-version))
 
-(make-directory package-build-archive-dir t)
-
 (defun rce-run (program &rest args)
   (with-temp-buffer
     (let ((status (apply #'call-process program nil '(t t) nil args)))
@@ -54,21 +52,6 @@
              (expand-file-name "bin/packages.py" rce/root)
              "build" "--source" checkout "--package" name
              "--output" package-build-archive-dir "--emacs" emacs "--publish")))
-
-;; Component recipes share their build with install-emacs; other recipes keep snapshots.
-(dolist (name (package-recipe-recipes))
-  (let ((recipe (with-temp-buffer
-                  (insert-file-contents (expand-file-name name package-build-recipes-dir))
-                  (read (current-buffer)))))
-    (if (member "package" (plist-get (cdr recipe) :make-targets))
-        (rce-build-component recipe)
-      (package-build-archive name))))
-(package-build-dump-archive-contents)
-
-;; --- GitHub Pages niceties -------------------------------------------------
-
-;; Serve files verbatim (no Jekyll processing of the archive files).
-(with-temp-file (expand-file-name ".nojekyll" package-build-archive-dir))
 
 (defun rce/index-html ()
   "Return a minimal index.html listing the built packages."
@@ -102,9 +85,56 @@
      rows
      "\n</table>")))
 
-(with-temp-file (expand-file-name "index.html" package-build-archive-dir)
-  (insert (rce/index-html)))
+(defun rce-build-archive ()
+  (dolist (name (package-recipe-recipes))
+    (let ((recipe (with-temp-buffer
+                    (insert-file-contents (expand-file-name name package-build-recipes-dir))
+                    (read (current-buffer)))))
+      (if (member "package" (plist-get (cdr recipe) :make-targets))
+          (rce-build-component recipe)
+        (package-build-archive name))))
+  (package-build-dump-archive-contents)
+  (with-temp-file (expand-file-name ".nojekyll" package-build-archive-dir))
+  (with-temp-file (expand-file-name "index.html" package-build-archive-dir)
+    (insert (rce/index-html))))
 
+(defun rce-rebuild-archive ()
+  (let* ((destination (directory-file-name package-build-archive-dir))
+         (workspace (expand-file-name ".archive-build" rce/root))
+         (staged (expand-file-name "staged" workspace))
+         (previous (expand-file-name "previous" workspace))
+         (create-lockfiles t))
+    (lock-file destination)
+    (unwind-protect
+        (progn
+          ;; Recover the digest ledger if an earlier build stopped during activation.
+          (when (file-directory-p previous)
+            (if (file-exists-p destination)
+                (when (file-directory-p staged)
+                  (error "ELPA activation conflict; previous archive retained at %s" previous))
+              (rename-file previous destination)))
+          (when (file-directory-p workspace)
+            (delete-directory workspace t))
+          (make-directory workspace)
+          (unwind-protect
+              (progn
+                ;; package-build selects entries by modification time.
+                (if (file-directory-p destination)
+                    (copy-directory destination staged t)
+                  (make-directory staged))
+                (let ((package-build-archive-dir (file-name-as-directory staged)))
+                  (rce-build-archive))
+                (let ((inhibit-quit t))
+                  (when (file-directory-p destination)
+                    (rename-file destination previous))
+                  (rename-file staged destination)))
+            (when (and (file-directory-p previous) (not (file-exists-p destination)))
+              (rename-file previous destination))
+            (unless (and (file-directory-p previous) (file-directory-p staged))
+              (delete-directory workspace t))))
+      (unlock-file destination))))
+
+(rce-rebuild-archive)
 (message "ELPA built into %s" package-build-archive-dir)
 
 ;;; build.el ends here

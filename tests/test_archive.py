@@ -65,12 +65,37 @@ class ArchiveTest(unittest.TestCase):
             self.assertEqual(published.read_bytes(), Path(local[0]["artifact"]).read_bytes())
             self.assertIn("sample", (archive / "docs/archive-contents").read_text())
             original = published.read_bytes()
+            docs = archive / "docs"
+            (docs / "local-note").write_text("preserve existing files")
+
+            def snapshot():
+                return {path.name: path.read_bytes() for path in docs.iterdir() if path.is_file()}
+
+            before = snapshot()
+            # Interrupt the process just after it moves the live archive aside.
+            interrupt = root / "interrupt.el"
+            interrupt.write_text(
+                "(advice-add 'rename-file :after (lambda (old &rest _) "
+                "(when (equal (directory-file-name old) "
+                + json.dumps(str(archive / "docs")) +
+                ") (signal-process (emacs-pid) 'SIGKILL))))")
+            subprocess.run(invocation[:-2] + ["-l", str(interrupt)] + invocation[-2:],
+                           env=env, text=True, capture_output=True, check=False)
+            first = "aaafirst"
+            (source / (first + ".el")).write_text(main.read_text().replace("sample", first))
+            manifest = source / "packages.json"
+            manifest.write_text(json.dumps(json.loads(manifest.read_text()) +
+                                           [{"main": first + ".el", "files": {first + ".el": "."}}]))
+            (archive / "recipes" / first).write_text(
+                (archive / "recipes/sample").read_text().replace("(sample ", "(" + first + " "))
             main.write_text(main.read_text().replace("sample-value 1", "sample-value 2"))
             commit()
             result = subprocess.run(invocation, env=env, text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("published contents changed; bump the package version", result.stderr)
             self.assertEqual(published.read_bytes(), original)
+            self.assertEqual(set(snapshot()), set(before))
+            self.assertEqual(snapshot(), before)
 
 
 if __name__ == "__main__":

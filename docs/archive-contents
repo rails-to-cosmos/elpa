@@ -8,5 +8,5 @@
  (org-glance . [(1 67 0 0 20261216 0) ((emacs (29 1)) (org (0)) (aes (0)) (dash (0)) (f (0)) (s (0)) (transient (0)) (table-view (0))) "Org-mode projections" tar])
  (org-glance-llm . [(0 7 0 0 20261213 0) ((emacs (29 1)) (org-glance (1 24)) (agnostic-llm (0 16 0 0 20261213 0)) (table-view (0))) "LLM sessions for org-glance headlines" tar])
  (session-buffer-cycle . [(20260717 909) ((emacs (28 1))) "Cycle per-project session buffers in a window" tar ((:url . "https://github.com/rails-to-cosmos/session-buffer-cycle") (:commit . "b1493f1145e7bb2176392f49485cc41734b9f951") (:revdesc . "b1493f1145e7") (:keywords "convenience" "tools") (:authors ("Dmitry Akatov" . "dmitry.akatov@protonmail.com")) (:maintainers ("Dmitry Akatov" . "dmitry.akatov@protonmail.com")) (:maintainer "Dmitry Akatov" . "dmitry.akatov@protonmail.com"))])
- (table-view . [(0 14 0) ((emacs (28 1))) "Declarative, producer-agnostic table view" tar])
+ (table-view . [(0 15 0) ((emacs (28 1))) "Declarative, producer-agnostic table view" tar])
  (wasm-runtime . [(0 4 0 0 20261216 0) ((emacs (29 1))) "Run WebAssembly in Wasmtime" tar ((:url . "https://github.com/rails-to-cosmos/wasm-runtime") (:commit . "9ede80fcda5140699a38ce39404df273a172069c") (:revdesc . "9ede80fcda51") (:keywords "languages"))]))

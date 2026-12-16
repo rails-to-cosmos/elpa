@@ -1,2 +1,0 @@
-(table-view-native :fetcher github :repo "rails-to-cosmos/table-view"
- :branch "master" :make-targets ("package"))

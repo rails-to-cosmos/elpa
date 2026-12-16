@@ -7,5 +7,6 @@
   (org-glance :url "https://github.com/rails-to-cosmos/org-glance" :branch "master")
   (org-glance-llm :url "https://github.com/rails-to-cosmos/org-glance-llm" :branch "main")
   (session-buffer-cycle :url "https://github.com/rails-to-cosmos/session-buffer-cycle")
-  (table-view :url "https://github.com/rails-to-cosmos/table-view" :branch "master"))
+  (table-view :url "https://github.com/rails-to-cosmos/table-view" :branch "master")
+  (wasm-runtime :url "https://github.com/rails-to-cosmos/wasm-runtime" :branch "main"))
  :version 1 :default-vc Git)

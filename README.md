@@ -39,6 +39,22 @@ Emacs sorts the old timestamps above the new versions.
 | `session-buffer-cycle` | [rails-to-cosmos/session-buffer-cycle](https://github.com/rails-to-cosmos/session-buffer-cycle) | Cycle through project session buffers |
 | `table-view` | [rails-to-cosmos/table-view](https://github.com/rails-to-cosmos/table-view) | Declarative table views |
 | `table-view-native` | [rails-to-cosmos/table-view](https://github.com/rails-to-cosmos/table-view) | Optional Rust accelerator for `table-view` |
+| `wasm-runtime` | [rails-to-cosmos/wasm-runtime](https://github.com/rails-to-cosmos/wasm-runtime) | Run WebAssembly in Emacs through Wasmtime |
+
+### Build the wasm-runtime native module
+
+The archive ships source for each platform. After installing or upgrading
+`wasm-runtime`, use `M-x find-library RET wasm-runtime RET` to open the
+installed library. From that buffer run `M-x compile` with the following
+command, substituting the path to the extracted [Wasmtime 51.0.0 C API](https://github.com/bytecodealliance/wasmtime/releases/tag/v51.0.0)
+for your OS and CPU.
+
+```sh
+make native WASMTIME_DIR=/path/to/wasmtime
+```
+
+Use Emacs 29.1 or later with module support, its development headers and
+a C compiler. Restart Emacs if the previous module was already loaded.
 
 ## Build locally
 

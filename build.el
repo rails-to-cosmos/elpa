@@ -85,14 +85,27 @@
      rows
      "\n</table>")))
 
+(defun rce-build-source-release (name)
+  "Use the same release version as the platform-specific tarballs."
+  (let ((package-build-snapshot-version-functions (list #'package-build-header-version)))
+    (package-build-archive name))
+  ;; Emacs 29 rejects the top-level PaxHeader emitted by macOS bsdtar.
+  (when (eq (package-build--tar-type) 'bsd)
+    (dolist (tar (directory-files package-build-archive-dir t
+                                  (concat "^" (regexp-quote name) "-[0-9.]+\\.tar$")))
+      (let ((output (concat tar ".ustar")))
+        (rce-run package-build-tar-executable "--format=ustar" "-cf" output (concat "@" tar))
+        (rename-file output tar t)))))
+
 (defun rce-build-archive ()
   (dolist (name (package-recipe-recipes))
     (let ((recipe (with-temp-buffer
                     (insert-file-contents (expand-file-name name package-build-recipes-dir))
                     (read (current-buffer)))))
-      (if (member "package" (plist-get (cdr recipe) :make-targets))
-          (rce-build-component recipe)
-        (package-build-archive name))))
+      (cond ((member "package" (plist-get (cdr recipe) :make-targets))
+             (rce-build-component recipe))
+            ((equal name "wasm-runtime") (rce-build-source-release name))
+            (t (package-build-archive name)))))
   (package-build-dump-archive-contents)
   (with-temp-file (expand-file-name ".nojekyll" package-build-archive-dir))
   (with-temp-file (expand-file-name "index.html" package-build-archive-dir)

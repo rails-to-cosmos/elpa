@@ -1,0 +1,4 @@
+(wasm-runtime :fetcher github :repo "rails-to-cosmos/wasm-runtime"
+              :branch "main"
+              :files ("wasm-runtime.el" "Makefile" "README.org"
+                      ("src" "src/wasm-runtime-native.c")))

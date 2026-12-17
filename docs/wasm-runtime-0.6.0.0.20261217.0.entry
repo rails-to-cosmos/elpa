@@ -1,6 +1,0 @@
-(wasm-runtime
- . [(0 6 0 0 20261217 0) ((emacs (29 1)))
-    "Run WebAssembly in Wasmtime" tar
-    ((:url . "https://github.com/rails-to-cosmos/wasm-runtime")
-     (:commit . "9a760eb03954edfb0c1d056b79c14053e075882f")
-     (:revdesc . "9a760eb03954") (:keywords "languages"))])

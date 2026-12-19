@@ -9,4 +9,4 @@
  (org-glance-llm . [(0 7 0 0 20261213 0) ((emacs (29 1)) (org-glance (1 24)) (agnostic-llm (0 16 0 0 20261213 0)) (table-view (0))) "LLM sessions for org-glance headlines" tar])
  (session-buffer-cycle . [(0 1 0 0 20261219 0) ((emacs (28 1))) "Cycle per-project session buffers in a window" tar])
  (table-view . [(0 15 0 0 20261219 0) ((emacs (28 1))) "Declarative, producer-agnostic table view" tar])
- (wasm-runtime . [(0 10 0 0 20261219 0) ((emacs (29 1))) "Run WebAssembly in Wasmtime" tar ((:url . "https://github.com/rails-to-cosmos/wasm-runtime") (:commit . "86791ad5d29e63702d7d28cf03379d6c5edd1f2e") (:revdesc . "86791ad5d29e") (:keywords "languages"))]))
+ (wasm-runtime . [(0 11 0 0 20261219 0) ((emacs (29 1))) "Run WebAssembly in Wasmtime" tar ((:url . "https://github.com/rails-to-cosmos/wasm-runtime") (:commit . "8c0d1a7221f5be09466bec8024df6277ca492120") (:revdesc . "8c0d1a7221f5") (:keywords "languages"))]))

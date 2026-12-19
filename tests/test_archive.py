@@ -45,23 +45,29 @@ class ArchiveTest(unittest.TestCase):
             shutil.copytree(ROOT / "bin", archive / "bin")
             (archive / "recipes").mkdir()
             (archive / "recipes/sample").write_text(
-                '(sample :fetcher github :repo "test/sample" :branch "main" :make-targets ("package"))\n')
+                '(sample :fetcher github :repo "rails-to-cosmos/sample" :branch "main" :make-targets ("package"))\n')
             (root / "bin").mkdir()
             wrapper = root / "bin/git"
             wrapper.write_text('#!/usr/bin/env python3\nimport os, sys\n'
                                f'os.execv({git!r}, [{git!r}] + '
-                               f'[{str(source)!r} if x == "https://github.com/test/sample.git" else x for x in sys.argv[1:]])\n')
+                               f'[{str(source)!r} if x == "https://github.com/rails-to-cosmos/sample.git" else x for x in sys.argv[1:]])\n')
             wrapper.chmod(0o755)
             env = {**os.environ, "PATH": str(root / "bin") + os.pathsep + os.environ["PATH"]}
             invocation = [packages.emacs_binary("emacs"), "--batch", "-Q", "-L", os.environ["PACKAGE_BUILD_DIR"]]
             if os.environ.get("COMPAT_DIR"):
                 invocation += ["-L", os.environ["COMPAT_DIR"]]
             invocation += ["-l", str(archive / "build.el")]
+            result = subprocess.run(invocation, env=env, text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("MAJOR.MINOR.PATCH.BUILD.YYYYMMDD.REV", result.stderr)
+            self.assertFalse((archive / "docs").exists())
+            main.write_text(main.read_text().replace("Version: 1.0", "Version: 1.0.0.0.20261219.0"))
+            commit()
             for _ in range(2):
                 result = subprocess.run(invocation, env=env, text=True, capture_output=True)
                 self.assertEqual(result.returncode, 0, result.stderr[-6000:])
             local = packages.build(packages.definitions([source], "emacs"), root / "local")
-            published = archive / "docs/sample-1.0.tar"
+            published = archive / "docs/sample-1.0.0.0.20261219.0.tar"
             self.assertEqual(published.read_bytes(), Path(local[0]["artifact"]).read_bytes())
             self.assertIn("sample", (archive / "docs/archive-contents").read_text())
             original = published.read_bytes()

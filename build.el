@@ -20,10 +20,7 @@
       ;; versions from git tags instead.
       package-build-stable nil)
 
-;; Pin the classic bare-date snapshot scheme: "YYYYMMDD.HHMM".
-;; package-build's default changed to `package-build-release+date+count-version'
-;; ("<header>.<date>.<count>"), which sorts BELOW a bare date and silently
-;; breaks upgrades for packages previously published with bare-date versions.
+;; Preserve timestamp ordering for third-party snapshots.
 (setq package-build-snapshot-version-functions
       (list #'package-build-timestamp-version))
 
@@ -97,16 +94,33 @@
         (rce-run package-build-tar-executable "--format=ustar" "-cf" output (concat "@" tar))
         (rename-file output tar t)))))
 
+(defun rce-check-release-versions (names)
+  "Check the published versions of first-party packages in NAMES."
+  (let ((entries (with-temp-buffer
+                   (insert-file-contents (expand-file-name "archive-contents" package-build-archive-dir))
+                   (cdr (read (current-buffer))))))
+    (dolist (name names)
+      (let* ((entry (assq name entries))
+             (version (and entry (aref (cdr entry) 0))))
+        (unless (and (= (length version) 6)
+                     (seq-every-p #'natnump version)
+                     (<= 10000101 (nth 4 version) 99991231))
+          (error "%s requires MAJOR.MINOR.PATCH.BUILD.YYYYMMDD.REV, got %S" name version))))))
+
 (defun rce-build-archive ()
-  (dolist (name (package-recipe-recipes))
-    (let ((recipe (with-temp-buffer
-                    (insert-file-contents (expand-file-name name package-build-recipes-dir))
-                    (read (current-buffer)))))
-      (cond ((member "package" (plist-get (cdr recipe) :make-targets))
-             (rce-build-component recipe))
-            ((equal name "wasm-runtime") (rce-build-source-release name))
-            (t (package-build-archive name)))))
-  (package-build-dump-archive-contents)
+  (let (releases)
+    (dolist (name (package-recipe-recipes))
+      (let ((recipe (with-temp-buffer
+                      (insert-file-contents (expand-file-name name package-build-recipes-dir))
+                      (read (current-buffer)))))
+        (when (string-prefix-p "rails-to-cosmos/" (plist-get (cdr recipe) :repo))
+          (push (car recipe) releases))
+        (cond ((member "package" (plist-get (cdr recipe) :make-targets))
+               (rce-build-component recipe))
+              ((equal name "wasm-runtime") (rce-build-source-release name))
+              (t (package-build-archive name)))))
+    (package-build-dump-archive-contents)
+    (rce-check-release-versions releases))
   (with-temp-file (expand-file-name ".nojekyll" package-build-archive-dir))
   (with-temp-file (expand-file-name "index.html" package-build-archive-dir)
     (insert (rce/index-html))))

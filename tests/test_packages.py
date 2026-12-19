@@ -86,7 +86,7 @@ class PackagesTest(unittest.TestCase):
         self.install(self.build())
         old = self.profile / "elpa/sample-20261001.1234/sample.el"
         original = old.read_bytes()
-        self.write_package("1.0", "release")
+        self.write_package("1.0.0.0.20261002.0", "release")
         self.commit()
         self.install(self.build())
         self.assertFalse(old.exists())
@@ -94,7 +94,7 @@ class PackagesTest(unittest.TestCase):
         self.assertEqual(len(backups), 1)
         self.assertEqual(backups[0].read_bytes(), original)
         output = subprocess.check_output([
-            packages.emacs_binary("emacs"), "--batch", "-Q", "-L", str(self.profile / "elpa/sample-1.0"),
+            packages.emacs_binary("emacs"), "--batch", "-Q", "-L", str(self.profile / "elpa/sample-1.0.0.0.20261002.0"),
             "-l", "sample", "--eval", "(princ sample-value)"], text=True)
         self.assertEqual(output, "release")
 
@@ -172,18 +172,17 @@ class PackagesTest(unittest.TestCase):
             self.install(self.build())
         self.assertTrue((self.profile / "elpa/sample-2.0/sample.el").exists())
 
-    def test_packaged_native_sources_and_flattened_org_glance(self):
+    def test_table_view_and_flattened_org_glance(self):
         if not all((ROOT.parent / name / "packages.json").exists() for name in ("table-view", "org-glance")):
             self.skipTest("component checkouts are required for file-layout integration")
         specs = packages.definitions([ROOT.parent / "table-view", ROOT.parent / "org-glance"], "emacs")
         built = packages.build(specs, self.output, dev=True)
+        self.assertNotIn("table-view-native", {package["name"] for package in built})
         for package in built:
             with tarfile.open(package["artifact"]) as archive:
                 members = archive.getnames()
-            if package["name"] == "table-view-native":
-                self.assertTrue(any(name.endswith("native/tvx/Cargo.toml") for name in members))
-                self.assertTrue(any(name.endswith("native/tvx/src/main.rs") for name in members))
-                self.assertFalse(any("/target/" in name for name in members))
+            if package["name"] == "table-view":
+                self.assertEqual({Path(name).name for name in members}, {"table-view.el", "table-view-pkg.el"})
             if package["name"] == "org-glance":
                 self.assertTrue(any(name.endswith("/org-glance-graph.el") for name in members))
                 self.assertFalse(any("/src/" in name for name in members))

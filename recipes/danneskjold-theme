@@ -1,2 +1,2 @@
 (danneskjold-theme :fetcher github :repo "rails-to-cosmos/danneskjold-theme"
-                   :files (:defaults))
+                   :branch "master" :make-targets ("package"))

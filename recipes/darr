@@ -1,2 +1,2 @@
 (darr :fetcher github :repo "rails-to-cosmos/darr"
-      :files (:defaults))
+      :branch "master" :make-targets ("package"))

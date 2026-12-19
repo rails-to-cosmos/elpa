@@ -21,8 +21,11 @@ With `use-package`, after adding the archive above:
   :pin "rails-to-cosmos")
 ```
 
-Replace legacy timestamp packages once when switching to release versions.
-Emacs sorts the old timestamps above the new versions.
+Emacs sorts legacy timestamps above release versions. If you have a timestamp
+version of `danneskjold-theme`, `darr`, or `session-buffer-cycle`, delete that
+package once with `M-x package-delete`, refresh the archive, and reinstall it.
+The [component installer](#install-from-a-component-checkout) handles this
+migration automatically. `cond-let` continues to use upstream snapshots.
 
 ## Packages
 
@@ -38,7 +41,6 @@ Emacs sorts the old timestamps above the new versions.
 | `org-glance-llm` | [rails-to-cosmos/org-glance-llm](https://github.com/rails-to-cosmos/org-glance-llm) | LLM sessions for Org Glance headlines |
 | `session-buffer-cycle` | [rails-to-cosmos/session-buffer-cycle](https://github.com/rails-to-cosmos/session-buffer-cycle) | Cycle through project session buffers |
 | `table-view` | [rails-to-cosmos/table-view](https://github.com/rails-to-cosmos/table-view) | Declarative table views |
-| `table-view-native` | [rails-to-cosmos/table-view](https://github.com/rails-to-cosmos/table-view) | Optional Rust accelerator for `table-view` |
 | `wasm-runtime` | [rails-to-cosmos/wasm-runtime](https://github.com/rails-to-cosmos/wasm-runtime) | Run WebAssembly in Emacs through Wasmtime |
 
 ### Build the wasm-runtime native module
@@ -69,10 +71,19 @@ make serve    # Build and serve at http://localhost:8080
 
 ## Add a package and publish
 
+First-party packages use the Lisp header as the release version, following
+`org-glance`'s `MAJOR.MINOR.PATCH.BUILD.YYYYMMDD.REV` format. Incrementing
+a base field resets the lower fields and stamps the release date. The first
+revision of the day is zero. Increment it for subsequent releases of the
+same build that day.
+
+For a component, declare its main file and payload in `packages.json` as in
+[makeel](https://github.com/rails-to-cosmos/makeel/blob/master/packages.json).
 Create `recipes/my-package` using the [MELPA recipe format](https://github.com/melpa/melpa#recipe-format).
 
 ```elisp
-(my-package :fetcher github :repo "rails-to-cosmos/my-package")
+(my-package :fetcher github :repo "rails-to-cosmos/my-package"
+            :branch "main" :make-targets ("package"))
 ```
 
 Run `make publish` to fetch fresh sources, rebuild, commit `docs/`, and push.

@@ -5,7 +5,7 @@
  (danneskjold-theme . [(1 1 1 0 20261219 0) nil "beautiful high-contrast theme" tar])
  (darr . [(0 1 0 0 20261219 0) ((emacs (28 1))) "Visual layout editor for displays" tar])
  (makeel . [(0 2 1 0 20261219 0) ((emacs (29 1)) (transient (0 4))) "Makefile target picker with compilation buffers" tar])
- (org-glance . [(1 68 0 0 20261216 0) ((emacs (29 1)) (org (0)) (aes (0)) (dash (0)) (f (0)) (s (0)) (transient (0)) (table-view (0))) "Org-mode projections" tar])
+ (org-glance . [(1 68 1 0 20261220 0) ((emacs (29 1)) (org (0)) (aes (0)) (dash (0)) (f (0)) (s (0)) (transient (0)) (table-view (0))) "Org-mode projections" tar])
  (org-glance-llm . [(0 7 0 0 20261213 0) ((emacs (29 1)) (org-glance (1 24)) (agnostic-llm (0 16 0 0 20261213 0)) (table-view (0))) "LLM sessions for org-glance headlines" tar])
  (session-buffer-cycle . [(0 1 0 0 20261219 0) ((emacs (28 1))) "Cycle per-project session buffers in a window" tar])
  (table-view . [(0 15 0 0 20261219 0) ((emacs (28 1))) "Declarative, producer-agnostic table view" tar])

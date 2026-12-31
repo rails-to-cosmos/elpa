@@ -69,6 +69,81 @@ make update   # Fetch fresh sources and rebuild
 make serve    # Build and serve at http://localhost:8080
 ```
 
+## Build and verify a private snapshot
+
+Use the private snapshot tool to assemble local `package.el` inputs from reviewed
+artifacts. Run it with Python 3.13 or later and the target Emacs on PATH. Signed
+inputs also require `gpgv`. Keep the review file, source evidence, package files,
+and detached signatures in a private local directory. Building checks the
+reviewed hashes and reads package descriptors without executing package Lisp.
+Run builds and verification with networking disabled.
+
+The review JSON has one `packages` array. Each entry has these exact fields.
+
+```json
+{
+  "packages": [
+    {
+      "name": "org-contrib",
+      "version": "0.8",
+      "kind": "tar",
+      "dependencies": {"emacs": "25.1", "org": "9.4.6"},
+      "sha256": "<64 lowercase hexadecimal characters>",
+      "source": {
+        "archive": "nongnu",
+        "upstream": "https://git.sr.ht/~bzg/org-contrib",
+        "signer": "0327BE68D64D9A1A66859F15645357D2883A0966"
+      }
+    }
+  ]
+}
+```
+
+Use a package name beginning with a lowercase ASCII letter and containing only
+lowercase ASCII letters, digits, `+`, `_`, and `-`. Versions and minimum
+versions are dot-separated nonnegative integers. Use an empty object for a
+package without dependencies. The input file is `NAME-VERSION.tar` for `tar`
+or `NAME-VERSION.el` for `single`. A tar must have a matching `NAME-VERSION/`
+root and `NAME-pkg.el` descriptor. A single file uses the usual Emacs Lisp
+package header.
+
+Every source object has an `archive` and an HTTPS `upstream` URL. The remaining
+fields depend on the source.
+
+| Archive | Additional fields |
+| --- | --- |
+| `gnu`, `nongnu` | `signer` is the full uppercase hexadecimal fingerprint of the signing key. Supply a sibling `NAME-VERSION.tar.sig` or `NAME-VERSION.el.sig` and pass the explicitly trusted keyring with `--keyring`. |
+| `melpa-stable` | `commit` is the reviewed upstream commit and `recipe_commit` is the reviewed MELPA recipe revision. |
+| `melpa-snapshot` | `commit` and `recipe_commit` are the reviewed revisions, and `reason` explains the exception. |
+| `first-party` | `commit` is the reviewed upstream commit. |
+
+Use full lowercase 40- or 64-character hexadecimal commit IDs. Check upstream
+archive metadata and review unsigned sources and recipes before preparing these
+inputs. Retain the signed source metadata, detached signatures, and keyring for
+a repeatable review.
+
+```sh
+python3 bin/private-snapshot.py build --review /path/to/review.json \
+  --artifacts /path/to/inputs --name org-pilot --keyring /path/to/keys.gpg
+
+# Supply the manifest digest recorded by the independent review.
+python3 bin/private-snapshot.py verify --name org-pilot --digest "$PINNED_MANIFEST_SHA256"
+
+python3 bin/private-snapshot.py build --review /path/to/next-review.json \
+  --artifacts /path/to/next-inputs --name next-pilot --keyring /path/to/keys.gpg \
+  --previous org-pilot --previous-digest "$PINNED_MANIFEST_SHA256"
+```
+
+The build prints the SHA-256 of `.private-snapshots/NAME/manifest.json`. The
+manifest binds the package fields, exact artifacts, and the deterministic local
+`archive-contents`. Record the digest outside the archive after reviewing the
+candidate. Pass that independent pin when verifying a copied snapshot before
+pointing an isolated Emacs profile at its local archive. Verification checks the
+exact file set, file digests, index, and tar paths. Later builds also verify the
+previous pinned snapshot and reject changed bytes for an equivalent version.
+The directory is private and Git-ignored. Promotion and live installation require
+a separate decision.
+
 ## Add a package and publish
 
 First-party packages use the Lisp header as the release version, following

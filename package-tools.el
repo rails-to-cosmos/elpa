@@ -52,6 +52,22 @@
    (lambda (desc) (file-in-directory-p (package-desc-dir desc) package-user-dir))
    (cdr (assq (intern name) package-alist))))
 
+(defun rce-inspect (request)
+  "Read package metadata from REQUEST without loading its Lisp."
+  (with-temp-buffer
+    (insert-file-contents (rce-get request 'file))
+    (let ((desc (pcase (rce-get request 'kind)
+                  ("tar" (package--read-pkg-desc 'tar))
+                  ("single" (package-buffer-info)))))
+      (unless desc (error "Missing package descriptor"))
+      `((name . ,(symbol-name (package-desc-name desc)))
+        (version . ,(package-version-join (package-desc-version desc)))
+        (dependencies . ,(vconcat
+                          (mapcar (lambda (req)
+                                    (vector (symbol-name (car req))
+                                            (package-version-join (cadr req))))
+                                  (package-desc-reqs desc))))))))
+
 (defun rce-receipt (desc)
   (let ((path (expand-file-name ".component-digest" (package-desc-dir desc))))
     (when (file-exists-p path)
@@ -130,6 +146,7 @@
          (result
           (pcase action
             ("metadata" (vconcat (mapcar #'rce-metadata request)))
+            ("inspect" (rce-inspect request))
             ("install" (rce-install request) t)
             ("check"
              (rce-profile request t)

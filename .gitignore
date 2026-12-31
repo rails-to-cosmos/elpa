@@ -1,4 +1,5 @@
 /.working/
+/.private-snapshots/
 /.eask/
 /.venv/
 __pycache__/

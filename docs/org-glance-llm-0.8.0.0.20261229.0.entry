@@ -1,1 +1,0 @@
-(org-glance-llm . [(0 8 0 0 20261229 0) ((emacs (29 1)) (org-glance (1 24)) (agnostic-llm (0 19 0 0 20261229 0)) (table-view (0))) "LLM sessions for org-glance headlines" tar])

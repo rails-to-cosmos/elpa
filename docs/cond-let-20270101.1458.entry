@@ -1,9 +1,9 @@
 (cond-let
- . [(20261001 1537) ((emacs (28 1)))
+ . [(20270101 1458) ((emacs (28 1)))
     "Additional and improved binding conditionals" tar
     ((:url . "https://github.com/tarsius/cond-let")
-     (:commit . "09292a77001434f59ab55c775dec2b98cb18d028")
-     (:revdesc . "09292a770014") (:keywords "extensions")
+     (:commit . "895d98068f90f8f59b4dadd4b0b05ac4e05df66e")
+     (:revdesc . "895d98068f90") (:keywords "extensions")
      (:authors
       ("Jonas Bernoulli" . "emacs.cond-let@jonas.bernoulli.dev"))
      (:maintainers
